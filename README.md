@@ -54,4 +54,6 @@ This is a Streamlit version of the ReadV2 application posted as separate applica
 
 7/31/2026 Performance improvement for fourier spectra and power spectral density plots by caching calls.
 
+8/16/2026 Revisions to better detect directions in Peer files - not perfect as the names vary too much. 
+
 Try out at https://appreadv2-8tcju9gckv5rnfcrja59nj.streamlit.app/

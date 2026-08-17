@@ -1,3 +1,5 @@
+import os
+
 import certifi
 from scipy.fft import fft, fftfreq
 from scipy import signal
@@ -74,7 +76,7 @@ def readFilepeer(_f, f_name):
         recTime = line[:].strip()
         # print(recTime)
     hypocenter = ""
-    nameCh=f_name[:f_name.find(".")] 
+    nameCh=f_name[:f_name.rfind(".")] 
     # print(nameCh)
     latitude = ""
     longitude = ""
@@ -888,7 +890,7 @@ if 'clicked' not in st.session_state:
     st.session_state.clicked = False
 
 st.title("Vizualize/Plot Recorded Earthquake Ground Motions")
-versionstr = "Version 2.11 (revision date 7/31/2026)"
+versionstr = "Version 2.12 (revision date 8/16/2026)"
 st.badge(versionstr, color="green")
 st.write("V2/V2c files are free-field earthquake records that can be downloaded from Center for Earthquake Engineering Strong Motion CESMD webiste.  Download free-field records (multiple ok) and do not unzip.")
 st.write("https://www.strongmotioncenter.org/")
@@ -929,12 +931,18 @@ f= None
 f_all=[];f_name=[]
 stationNo = 0
 
+japan = False
 if filenames != None:
     if exact_file_name.lower()[-4:]==".zip":
         archive = zipfile.ZipFile(filenames, 'r')
         flist = archive.namelist()
         filenames2=io.BytesIO(archive.read(flist[0]))
-        if len(flist) > 1 and flist[0][-4:].lower() != ".zip":
+        # print (flist)
+        if any("kik" in vfl.lower() for vfl in flist) or any("kiknet" in vfl.lower() for vfl in flist):
+            japan = True
+            
+
+        if len(flist) > 1 and flist[0][-4:].lower() != ".zip" and japan==False:
             for index,vfl in enumerate(flist):
                 if vfl[-4:].lower()==".v2c":
                     f_all.append(io.TextIOWrapper(io.BytesIO(archive.read(vfl))))
@@ -952,7 +960,7 @@ if filenames != None:
                 st.write('Error', 'Zip file does not contain freefield .v2 or .V2c file*')
                 st.stop()
 
-        elif len(flist) > 1 and flist[0][-4:].lower() == ".zip":
+        elif len(flist) > 1 and flist[0][-4:].lower() == ".zip" and japan==False:
             st.write(":red[Multiple files found in the zip file, please select the file to view]")
             selected_file = st.selectbox("Select file to view", flist, key="file_select")
             filenames2=io.BytesIO(archive.read(selected_file))
@@ -970,6 +978,7 @@ if filenames != None:
             if len(f_all) == 0 and f == None:
                 st.error('Error', 'Zip file does not contain freefield .v2 or .V2c file')
                 st.stop()
+
 
         else:
             archive2 = zipfile.ZipFile(filenames2, 'r')
@@ -1003,13 +1012,16 @@ if filenames != None:
         selected_file = st.selectbox("Select file to view", recnames, key="file_select_peer")
         f_selected = [ftemp for ftemp in f_name if selected_file in ftemp]
         EOF = 0
-        nsfiles = ["NS", "-N", "00", "360", "180","340", "359","-T"]
-        ewfiles = ["EW", "-E", "90", "270","250", "-L"]
-        udfiles = ["UD", "-V", "UP"]
+        nsfiles = ["NS", "-N", "-S","00", "-T"] + [str(i).zfill(3) for i in range(0,45)] +[str(i).zfill(3) for i in range(316,361)] + \
+[str(i).zfill(3) for i in range(136,226)] 
+        ewfiles = ["EW", "-E", "-W", "-L"]+ [str(i).zfill(3) for i in range(45,136)]  + \
+[str(i).zfill(3) for i in range(226,316)] 
+        udfiles = ["UD", "-V", "UP", "DWN", "-Z"] 
         for index,vfl in enumerate(f_name):
             if vfl in f_selected:
                 selected_direction = None
                 placeholder.write("Reading Peer file " + str(index))
+                # print(vfl)
                 if not any(x in vfl for x in nsfiles+ewfiles+udfiles) and any(x in vfl for x in ["AT2", "DT2", "VT2"]):
                     st.write("Error:", "Cannot determine direction of components")
                     st.write("You must pick direction to proceed:", vfl)
@@ -1061,7 +1073,7 @@ if filenames != None:
                     if selected_direction != None:
                         nameCh3 = nameCh3 + "." + selected_direction
                 else:
-                    st.write("Error:", "File not recognized, exiting")
+                    st.write("Error:", "File not recognized, Try another record or file")
                     st.stop()
         if 'accel2' not in locals() or 'accel3' not in locals() or 'vel2' not in locals() or 'vel3' not in locals() or 'displ2' not in locals() or 'displ3' not in locals():
             st.write("Error:", " Cannot find acceleration data")
@@ -1477,7 +1489,6 @@ if filenames != None:
 
         @st.cache_data
         def compute_psd(V, dt):
-            N = len(V)
             fx, Pxx_den = signal.welch(np.array(V), scaling='density', fs=1.0/dt, nperseg=1024)
             return fx, Pxx_den
 

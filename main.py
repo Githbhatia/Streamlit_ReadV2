@@ -922,9 +922,8 @@ def reset_app():
     st.session_state.clicked = False   
 
 st.button("Reset App", type="primary",on_click=reset_app)
-
- 
-
+if "download" in exact_file_name:
+    exact_file_name = exact_file_name.split("download")[0] + "download.zip"
 
 V2c = V2 = peer = False
 f= None

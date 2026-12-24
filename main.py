@@ -1757,7 +1757,7 @@ if filenames != None:
         freq = 1/tT # Frequency vector
         df = 1.0/dtAccel1
 
-        RefPaper = "An Examination of the Reasonses for, and Variability of, the Differences between Spectral Acceleration and Pseudo Response Spectra - E Thompson and D Boore, EERI Spectra"
+        RefPaper = "An Examination of the Reasons for, and Variability of, the Differences between Spectral Acceleration and Pseudo Response Spectra - E Thompson and D Boore, EERI Spectra"
         ttt1, ttt2 = st.columns(2)
         with ttt1:
             respsec = st.checkbox("Create Response Spectra", key = 'respSpectra', help="if checked, response spectra will be created with option selected above")

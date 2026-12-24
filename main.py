@@ -273,6 +273,24 @@ def resSpectrafn(accel,ax,rU,rT,channel,loglog=False):
     ax.set_ylabel(rL)
     return(1)
 
+def resPSASAfns(accel,ax,rU,rT,channel,loglog=False):
+    Sfin=[]
+    for i in range(0,len(xi)):
+        Sfin= RS_function(accel[int(starttime/dtAccel1):int(endtime/dtAccel1)], df, tT, xi[i], Resp_type = 'PSASA')
+
+        PSA=Sfin[0,:]*scaleValue(unitsAccel1)
+        SpecA=Sfin[1,:]*scaleValue(unitsAccel1)
+        ratio = np.abs(SpecA)/np.abs(PSA)
+
+        if loglog:
+            ax.loglog(tT,ratio,label="Damping = "+ str(round(xi[i],3)),linewidth=1.0)
+        else:
+            ax.plot(tT,ratio,label="Damping = "+ str(round(xi[i],3)),linewidth=1.0)
+        
+    ax.grid()
+    ax.set_ylabel(rL)
+    return(1)
+
 
 def resTripSpectrafn(accel,ax):
     Sfin=[]
@@ -1728,7 +1746,7 @@ if filenames != None:
         with tab1:
             option = st.selectbox("Type of Spectra",("Accel", "Vel", "Disp"),)
         with tab2:
-            xiStr = st.text_input("Damping values (separate with commas)",str("0.02, 0.05, 0.07"))
+            xiStr = st.text_input("Damping values (separate with commas)",str("0.02, 0.03, 0.05"))
             xi =[float(i) for i in xiStr.split(",")]
         with tab3:
             endPeriod = st.number_input("End Period for Spectra", value = 6.0, min_value = 5.0, step = 0.5)
@@ -1738,8 +1756,14 @@ if filenames != None:
         tT = np.concatenate( (np.arange(0.05, 0.1, 0.005) , np.arange (0.1, 0.5, 0.01) , np.arange (0.5, 1, 0.02) , np.arange (1, endPeriod, 0.05) ) ) # Time vector for the spectral response
         freq = 1/tT # Frequency vector
         df = 1.0/dtAccel1
+
+        RefPaper = "An Examination of the Reasonses for, and Variability of, the Differences between Spectral Acceleration and Pseudo Response Spectra - E Thompson and D Boore, EERI Spectra"
+        ttt1, ttt2 = st.columns(2)
+        with ttt1:
+            respsec = st.checkbox("Create Response Spectra", key = 'respSpectra', help="if checked, response spectra will be created with option selected above")
+        with ttt2:
+            respsec4 = st.toggle("Create Absolute SA to Absolute PSA ratio", key='PSASA', help="Compare Absolute Spectral Acceleration to Absolute Pseudo-acceleration" + " (Ref: " + RefPaper + ")")
         
-        respsec = st.checkbox("Create Response Spectra", key = 'respSpectra', help="if checked, response spectra will be created with option selected above")
         if respsec:
             if "anim" in st.session_state:
                 st.session_state.anim = False
@@ -1776,6 +1800,23 @@ if filenames != None:
             ax[2].legend()
             st.pyplot(fig2)
 
+            if respsec4:
+                if "anim" in st.session_state:
+                    st.session_state.anim = False
+                rL = "Ratio of Absolute SA to Absolute PSA"
+                fig4, ax = plt.subplots(3,1,sharex='col',sharey='all',figsize=(width, height*2.5))
+                ax[0].set_title(nameCh1)
+                resPSASAfns(accel1,ax[0],'g','PSASA',0,loglog)
+                ax[0].legend()
+                ax[1].set_title(nameCh2)
+                resPSASAfns(accel2,ax[1],'g','PSASA',1,loglog)
+                ax[1].legend()
+                ax[2].set_title(nameCh3)
+                resPSASAfns(accel3,ax[2],'g','PSASA',2,loglog)
+                ax[2].set_xlabel('Period (secs)')
+                ax[2].legend()
+                st.pyplot(fig4)
+
         respec3 = st.checkbox("Create PSA vs Disp Spectra", key='PSArespec3')
         if respec3:
             if "anim" in st.session_state:
@@ -1800,6 +1841,8 @@ if filenames != None:
             ax[2].set_ylabel('Peak PSA (g)')
 
             st.pyplot(fig5)
+
+
 
         respsec2 = st.checkbox("Create Tripartite Spectra", key='TripartiteSpectra', help = "Tripartite spectra show the relative displacement, velocity and acceleration all on one graph.")
         if respsec2:

@@ -15,6 +15,7 @@ Inputs:
                 - 'SD'  : Displacement Spectra
                 -'PSASD' : Return both Pseudo-acceleration and Displacement Spectra
                 -'PSAPSVSD' : Return Pseudo-acceleration, Pseudo-velocity and Displacement Spectra
+                -'PSASA' : Compare Pseudo-acceleration and Acceleration Spectra
  Output:
      - Response spectra in the unit specified by 'Resp_type'
 """
@@ -75,6 +76,11 @@ def RS_function(data, delta, T, xi, Resp_type):
             S[0,j] = D1[j]*w[j]**2
             S[1,j] = D1[j]*w[j]
             S[2,j] = np.max(np.abs(u1)) 
+        elif Resp_type == 'PSASA':    
+            D1[j] = np.max(np.abs(u1))
+            S[0,j] = D1[j]*w[j]**2 # Pseudo-acceleration response spectrum
+            udd1 = -(w[j]**2*u1+c[j]*udre1)-data  # calculate acceleration
+            S[1,j] = np.max(np.abs(udd1+data))  # Acceleration response spectrum
 
     return S
 """

@@ -56,4 +56,6 @@ This is a Streamlit version of the ReadV2 application posted as separate applica
 
 8/16/2026 Revisions to better detect directions in Peer files - not perfect as the names vary too much. 
 
+12/24/2026 Add ratio of Abs SA to Abs PSA (See paper: An Examination of the Reasons for, and Variability of, the Differences between Spectral Acceleration and Pseudo Response Spectra - E Thompson and D Boore, EERI Spectra")
+
 Try out at https://appreadv2-8tcju9gckv5rnfcrja59nj.streamlit.app/
